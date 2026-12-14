@@ -1,15 +1,16 @@
 const id = nombre => document.getElementById(nombre);
-const dinero = cantidad => "S/ " + cantidad.toFixed(2);
+const dinero = cantidad => "S/ " + Number(cantidad.toFixed(2));
 
 // Cada oferta contiene el precio del artículo y el costo de envío.
 const productos = [
-  { nombre: "Audífonos inalámbricos", categoria: "Audio", rapido: true,
-    ofertas: [[120, 10], [115, 20]], historial: [145, 140, 125, 120] },
-  { nombre: "Mouse inalámbrico", categoria: "Accesorios", rapido: true,
-    ofertas: [[70, 8], [72, 0]], historial: [85, 80, 75, 70] },
-  { nombre: "Parlante Bluetooth", categoria: "Audio", rapido: false,
-    ofertas: [[180, 12], [175, 10]], historial: [200, 190, 195, 180] }
+  { nombre: "Audífonos Pro Inalámbricos", categoria: "Inalámbricos", rapido: true,
+    ofertas: [[129, 11], [135, 15]], historial: [155, 148, 149, 142, 150] },
+  { nombre: "Audífonos Noise Canceling", categoria: "Noise Canceling", rapido: true,
+    ofertas: [[149, 11], [145, 10]], historial: [175, 165, 167, 158, 160] },
+  { nombre: "Audífonos Livianos Bluetooth", categoria: "Bluetooth", rapido: false,
+    ofertas: [[159, 11], [165, 15]], historial: [185, 180, 175, 169, 170] }
 ];
+const favoritos = new Set();
 let anterior = "rapida";
 let pendiente = productos[0];
 let comparado = productos[0];
@@ -21,6 +22,7 @@ function mostrar(vista) {
   for (const seccion of document.querySelectorAll("main section")) {
     seccion.hidden = seccion.id !== vista;
   }
+  document.querySelector("nav").hidden = vista === "guiada";
   id("accesibilidad").hidden = vista !== "guiada";
   document.documentElement.style.fontSize = vista === "guiada" ? escala + "%" : "";
   document.body.classList.toggle("contraste", vista === "guiada" && id("contraste").checked);
@@ -62,12 +64,15 @@ function seleccionar(producto) {
 function buscar() {
   const texto = normalizar(id("consulta").value);
   const inteligente = id("ia").checked;
+  id("asistencia").textContent = "Asistencia IA: " + (inteligente ? "activada" : "desactivada");
+  id("cambiar").textContent = inteligente ? "Desactivar IA" : "Activar IA";
+  id("titulo").textContent = inteligente ? "Resultados recomendados por IA (simulación)" : "Resultados";
   const rapido = id("hoy").checked || (inteligente && /hoy|rapido|rapida|urgente/.test(texto));
   const monto = inteligente && texto.match(/\d+(?:[.,]\d+)?/);
   const limite = Math.min(Number(id("precio").value) || Infinity,
     monto ? Number(monto[0].replace(",", ".")) : Infinity);
   const palabras = texto.replace(/[^a-z ]/g, " ").split(/ +/).filter(p =>
-    p.length > 2 && !"quiero necesito busca buscar para hoy entrega rapido rapida urgente menos que hasta soles precio por maximo con comprar dame unos unas los las".split(" ").includes(p));
+    p.length > 2 && !"busco trabajar quiero necesito busca buscar para hoy entrega rapido rapida urgente menos que hasta soles precio por maximo con comprar dame unos unas los las".split(" ").includes(p));
   const lista = id("productos");
   lista.replaceChildren();
   for (const producto of productos) {
@@ -76,14 +81,21 @@ function buscar() {
       ? palabras.every(p => (nombre + " " + normalizar(producto.categoria)).includes(p.replace(/s$/, "")))
       : nombre.includes(texto);
     const precio = producto.ofertas[0][0];
-    if (!coincide || (rapido && !producto.rapido) || precio > limite) continue;
-    if (id("categoria").value !== "Todas" && id("categoria").value !== producto.categoria) continue;
+    if (!coincide || (rapido && !producto.rapido) || precio > limite || (texto.includes("menos de") && precio === limite)) continue;
+    if (id("categoria").value && id("categoria").value !== producto.categoria) continue;
     const tarjeta = document.createElement("article");
-    tarjeta.innerHTML = `<div class="producto" aria-hidden="true"></div>
-      <h3>${producto.nombre}</h3><strong>${dinero(precio)}</strong>
-      <p>${producto.rapido ? "Entrega hoy" : "Entrega en 2 días"}</p>
-      <button aria-label="Seleccionar ${producto.nombre}">Seleccionar</button>`;
-    tarjeta.querySelector("button").onclick = () => {
+    tarjeta.innerHTML = `<div class="producto">
+      <button class="favorito" aria-label="Favorito: ${producto.nombre}" aria-pressed="${favoritos.has(producto)}">♡</button></div>
+      <h3>${producto.nombre}</h3>
+      <div class="fila"><strong>${dinero(precio)}</strong>
+      <span>${document.querySelector(".rapido svg").outerHTML} Entrega: ${producto.rapido ? 24 : 48} h</span></div>
+      <button aria-label="Ver producto: ${producto.nombre}">Ver producto</button>`;
+    tarjeta.querySelector(".favorito").onclick = evento => {
+      if (favoritos.has(producto)) favoritos.delete(producto);
+      else favoritos.add(producto);
+      evento.currentTarget.setAttribute("aria-pressed", favoritos.has(producto));
+    };
+    tarjeta.querySelector("article > button").onclick = () => {
       seleccionar(producto);
       id("estado").textContent = "Selección actualizada.";
       id("continuar").focus();
@@ -100,6 +112,7 @@ id("buscar").onsubmit = evento => {
 id("buscar").onchange = evento => {
   if (evento.target !== id("consulta")) buscar();
 };
+id("cambiar").onclick = () => id("ia").click();
 id("modificar").onclick = () => id("consulta").focus();
 id("descartar").onclick = () => {
   seleccionar(null);
@@ -107,55 +120,72 @@ id("descartar").onclick = () => {
 };
 id("continuar").onclick = () => entregar(pendiente, 0, "rapida");
 
-function costos([precio, envio]) {
+function costos([precio, envio], resumen = false) {
   return `<dl>
-    <div><dt>Precio</dt><dd>${dinero(precio)}</dd></div>
+    ${resumen ? "" : "<div><dt>Precio del producto</dt><dd><b>" + dinero(precio) + "</b></dd></div>"}
     <div><dt>Envío</dt><dd>${dinero(envio)}</dd></div>
     <div><dt>Total</dt><dd>${dinero(precio + envio)}</dd></div>
   </dl>`;
 }
 
-function comparar() {
+function comparar(actualizado = false) {
   const totales = comparado.ofertas.map(([precio, envio]) => precio + envio);
   const mejor = totales[0] <= totales[1] ? 0 : 1;
   id("resultados").hidden = false;
-  id("balance").textContent = "Presupuesto actualizado a " + dinero(presupuesto);
+  id("balance").textContent = actualizado ? "Presupuesto actualizado a " + dinero(presupuesto) : "";
   id("vendedores").replaceChildren();
   comparado.ofertas.forEach((oferta, i) => {
-    const diferencia = presupuesto - totales[i];
     const tarjeta = document.createElement("article");
-    tarjeta.innerHTML = `<h2>Vendedor ${i + 1}</h2>
-      <div class="producto" aria-hidden="true"></div><h3>${comparado.nombre}</h3>
+    const exceso = totales[i] - presupuesto;
+    tarjeta.innerHTML = `<h2><img src="images/logo.svg" alt=""> Vendedor ${"AB"[i]}
+      ${i === mejor ? "<small>Mejor opción</small>" : ""}</h2>
+      <div class="item"><div class="producto"></div><b>${comparado.nombre}</b></div>
       ${costos(oferta)}
-      <p>${diferencia >= 0 ? "Disponible" : "Excede el presupuesto en"} ${dinero(Math.abs(diferencia))}</p>
-      <button class="principal">Seleccionar vendedor ${i + 1}</button>`;
+      ${exceso > 0 ? "<p>Excede el presupuesto en " + dinero(exceso) + "</p>" : ""}
+      <button class="${i === mejor ? "principal" : ""}" aria-label="Seleccionar vendedor ${"AB"[i]}">Seleccionar</button>`;
     tarjeta.querySelector("button").onclick = () => entregar(comparado, i, "comparar");
     id("vendedores").append(tarjeta);
   });
   id("consejo").hidden = false;
   id("detalle").hidden = true;
   id("motivo").setAttribute("aria-expanded", "false");
-  id("recomendacion").textContent = "El vendedor " + (mejor + 1) + " ofrece el menor total por " + dinero(totales[mejor]) + ".";
-  id("detalle").textContent = "Con el envío incluido, ahorras " + dinero(Math.abs(totales[0] - totales[1])) + " frente a la otra oferta.";
-  id("grafico").innerHTML = comparado.historial.map((valor, i) =>
-    `<div>S/ ${valor}<span style="height:${100 * valor / Math.max(...comparado.historial)}px"></span>${["Sep","Oct","Nov","Dic"][i]}</div>`
-  ).join("");
+  id("recomendacion").textContent = "Con el vendedor " + "AB"[mejor] + " ahorrarías " +
+    dinero(Math.abs(totales[0] - totales[1])) + " en el costo total. (Simulación)";
+  id("detalle").textContent = "Con envío incluido, A cuesta " + dinero(totales[0]) + " y B cuesta " + dinero(totales[1]) + ".";
+  graficar(comparado.historial);
 }
 
+function graficar(valores) {
+  const meses = ["Ene", "Feb", "Mar", "Abr", "May"];
+  const max = Math.ceil(Math.max(...valores) / 10) * 10;
+  const puntos = valores.map((valor, i) => [45 + i * 45, 12 + (max - valor) * 2]);
+  id("historial").textContent = valores.map((v,i) => meses[i] + " " + dinero(v)).join(" · ");
+  id("grafico").innerHTML = `<svg viewBox="0 0 240 92" role="img" aria-label="${id("historial").textContent}">
+    ${[0,1,2,3].map(i => `<text x="0" y="${15+i*20}">S/ ${max-i*10}</text>
+      <path opacity=".25" d="M36 ${12+i*20}h201"/>`).join("")}
+    <polyline points="${puntos.join(" ")}"/>
+    ${puntos.map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="2"/><text x="${x-8}" y="87">${meses[i]}</text>`).join("")}
+  </svg>`;
+}
+
+id("consultar").onclick = () => {
+  if (id("resultados").hidden) id("comparador").requestSubmit();
+  id("consejo").hidden = false;
+  id("motivo").focus();
+};
 id("comparador").onsubmit = evento => {
   evento.preventDefault();
   const termino = normalizar(id("busqueda").value);
-  const encontrado = productos.find(p => normalizar(p.nombre).includes(termino));
+  const encontrado = productos.find(p => termino.split(/ +/).every(t => normalizar(p.nombre).includes(t)));
   if (!termino || !encontrado) {
     id("resultados").hidden = true;
-    id("balance").textContent = "Prueba con audífonos, mouse o parlante.";
+    id("balance").textContent = "Prueba con audífonos, Noise Canceling o Bluetooth.";
     return;
   }
   comparado = encontrado;
   presupuesto = Number(id("tope").value);
-  comparar();
+  comparar(true);
 };
-id("actualizar").onclick = () => id("comparador").requestSubmit();
 id("motivo").onclick = () => {
   id("detalle").hidden = !id("detalle").hidden;
   id("motivo").setAttribute("aria-expanded", String(!id("detalle").hidden));
@@ -167,12 +197,14 @@ id("omitir").onclick = () => {
 
 function entregar(producto, vendedor, origen) {
   anterior = origen;
-  id("resumen").innerHTML = `<h3>${producto.nombre}</h3>Vendedor ${vendedor + 1}${costos(producto.ofertas[vendedor])}`;
-  id("direccion").value = id("guardada").textContent;
+  const oferta = producto.ofertas[vendedor];
+  id("resumen").innerHTML = `<div class="item"><div class="producto"></div><b>${producto.nombre}</b>
+    <b>${dinero(oferta[0])}</b></div>${costos(oferta, true)}`;
+  id("direccion").value = origen === "rapida" ? id("guardada").textContent : "";
   id("aviso").textContent = "";
   for (const campo of ["direccion", "telefono"]) id(campo).removeAttribute("aria-invalid");
   asistencia = false;
-  id("mensaje").textContent = "¿Necesitas ayuda para completar la entrega?";
+  id("mensaje").textContent = "¿Dónde deseas recibir tu producto?";
   mostrar("guiada");
 }
 
@@ -229,4 +261,5 @@ seleccionar(pendiente);
 buscar();
 comparar();
 mostrar("rapida");
+
 

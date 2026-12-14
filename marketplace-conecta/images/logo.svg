@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-<path fill="white" d="M6 15h36l3 29H3z"/>
-<path fill="none" stroke="white" stroke-width="4" d="M15 17V12a9 9 0 0 1 18 0v5"/>
-<path fill="none" stroke="#C2410C" stroke-width="5" d="m14 28 7 7 13-13"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" stroke="#142B4A" fill="none" stroke-width="1.8" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 10 5 3h14l3 7q-2 5-5 0-2 5-5 0-2 5-5 0-3 5-5 0 M7 10l2-7m8 7-2-7M4 12v9h16v-9 M9 21v-6h6v6"/></svg>

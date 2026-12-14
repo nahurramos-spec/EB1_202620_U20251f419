@@ -10,12 +10,17 @@
 <body>
 <header>
   <div class="barra">
-    <div class="marca"><img src="images/logo.svg" alt="" width="44" height="44">Marketplace Conecta</div>
-    <nav><button id="inicio">Inicio</button><button id="ofertas">Ofertas</button></nav>
+    <div class="marca"><img src="images/logo.svg" alt="">Marketplace<br>Conecta</div>
+    <nav>
+      <button id="inicio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11 12 2l10 9 M5 9v12h5v-7h4v7h5V9"/></svg> Inicio</button>
+      <button id="ofertas">Ofertas</button>
+      <span>Mis pedidos</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 3h3l4 13h12l3-9H6 M8 13h13 M10 20h.1 M18 20h.1"/></svg> Carrito (2)</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M5 19q7-9 14 0"/></svg>
+    </nav>
     <div id="accesibilidad" hidden>
+      <b>Tamaño de texto</b>
       <button id="menos" aria-label="Reducir texto">A−</button>
       <button id="mas" aria-label="Aumentar texto">A+</button>
-      <label><input type="checkbox" role="switch" id="contraste"> Alto contraste</label>
+      <label>Alto contraste <input type="checkbox" role="switch" id="contraste"></label>
       <button id="ayuda">Ayuda</button>
     </div>
   </div>
@@ -23,42 +28,34 @@
 <main>
   <section id="rapida">
     <h1 tabindex="-1">Compra rápida e inteligente</h1>
+    <p>Encuentra productos y retoma tu última compra.</p>
+    <form id="buscar">
+      <div class="fila">
+        <label class="buscador"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l7 7"/></svg><input type="search" id="consulta" aria-label="Buscar producto" placeholder="Busco audífonos para trabajar..."></label>
+        <button class="principal">Buscar</button>
+        <label class="panel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg><span id="asistencia"></span><input type="checkbox" id="ia" role="switch" checked></label>
+      </div>
+      <div class="fila filtros">
+        <b>Filtros rápidos</b>
+        <select id="categoria" aria-label="Categoría"><option value="">Categoría</option><option>Inalámbricos</option><option>Noise Canceling</option><option>Bluetooth</option></select>
+        <select id="precio" aria-label="Precio"><option value="">Precio</option><option value="130">Hasta S/ 130</option><option value="150">Hasta S/ 150</option></select>
+        <label class="rapido"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 17V5h13v12H8 M15 9h4l4 5v3h-2 M15 17h2 M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M21 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg> Entrega rápida<input type="checkbox" id="hoy"></label>
+        <button class="enlace" id="cambiar" type="button"></button>
+      </div>
+    </form>
     <div class="columnas">
       <div>
-        <form id="buscar">
-          <div class="fila">
-            <label class="largo" for="consulta">¿Qué necesitas?</label>
-            <label><input type="checkbox" id="ia" role="switch" checked> Asistencia de IA (simulación)</label>
-          </div>
-          <div class="fila">
-            <input class="largo" type="search" id="consulta" placeholder="Ej. Quiero audífonos por menos de 150 para hoy">
-            <button class="principal">Buscar</button>
-          </div>
-          <div class="fila">
-            <label class="largo">Categoría
-              <select id="categoria"><option>Todas</option><option>Audio</option><option>Accesorios</option></select>
-            </label>
-            <label class="largo">Precio
-              <select id="precio"><option value="">Todos</option><option value="100">Hasta S/ 100</option><option value="150">Hasta S/ 150</option></select>
-            </label>
-            <label><input type="checkbox" id="hoy"> Entrega rápida</label>
-          </div>
-        </form>
-        <h2>Productos recomendados</h2>
+        <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> <span id="titulo"></span></h2>
         <div id="productos" aria-live="polite"></div>
       </div>
-      <aside>
-        <h2>Compra pendiente</h2>
+      <aside class="panel">
+        <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 3h3l4 13h12l3-9H6 M8 13h13 M10 20h.1 M18 20h.1"/></svg> Compra pendiente</h2>
         <div id="pendiente">
-          <div class="producto" aria-hidden="true"></div>
-          <h3 id="nombre"></h3>
-          <strong id="importe"></strong>
-          <hr>
-          <h3>Dirección guardada</h3>
-          <p id="guardada">Av. Arequipa 1234, Lima</p>
+          <div class="item"><div class="producto"></div><b><span id="nombre"></span><strong id="importe"></strong></b></div>
+          <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22Q4 13 4 9a8 8 0 1 1 16 0Q20 13 12 22 M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg> Dirección guardada</h3>
+          <p id="guardada">Av. Principal 123, Lima</p>
           <button class="principal" id="continuar">Continuar compra</button>
-          <button id="modificar">Modificar</button>
-          <button class="enlace" id="descartar">Descartar</button>
+          <div class="fila"><button class="enlace" id="modificar">Modificar</button><button class="enlace" id="descartar">Descartar</button></div>
         </div>
         <p id="estado" role="status"></p>
       </aside>
@@ -66,50 +63,54 @@
   </section>
   <section id="comparar" hidden>
     <h1 tabindex="-1">Comparación y control de presupuesto</h1>
+    <p>Compara el precio final de cada oferta, incluido el envío.</p>
     <form class="fila" id="comparador">
-      <label class="largo">Producto<input type="search" id="busqueda" required value="Audífonos inalámbricos"></label>
-      <label>Presupuesto (S/)<input id="tope" type="number" min="0.01" step="0.01" required value="150"></label>
-      <button id="actualizar" type="button">Actualizar presupuesto</button>
+      <label>Producto<input type="search" id="busqueda" required value="Audífonos inalámbricos"></label>
+      <label>Mi presupuesto<span class="moneda">S/ <input id="tope" type="number" min="0.01" step="0.01" required value="150"></span></label>
+      <button id="actualizar">Actualizar</button>
       <button class="principal">Comparar ofertas</button>
+      <button type="button" id="consultar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> Consultar asistente IA</button>
     </form>
     <p id="balance" role="status"></p>
     <div class="columnas" id="resultados">
       <div id="vendedores"></div>
       <div>
-        <aside id="consejo">
-          <h2>Recomendación de IA (simulación)</h2>
+        <aside class="panel" id="consejo">
+          <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> Recomendación de IA</h2>
           <p id="recomendacion"></p>
-          <button id="motivo" aria-expanded="false">¿Por qué?</button>
+          <div class="fila"><button id="motivo" aria-expanded="false">Ver motivo ⌄</button>
+          <button class="enlace" id="omitir">Descartar sugerencia</button></div>
           <p id="detalle" hidden></p>
-          <button class="enlace" id="omitir">Descartar recomendación</button>
         </aside>
-        <article><h2>Historial de precios</h2><div id="grafico"></div></article>
+        <article><h2>Historial de precios</h2><div id="grafico"></div>
+          <details><summary>Ver historial completo</summary><p id="historial"></p></details>
+        </article>
       </div>
     </div>
   </section>
   <section id="guiada" hidden>
     <h1 tabindex="-1">Compra guiada y accesible</h1>
-    <ol><li>1. Producto</li><li aria-current="step">2. Entrega</li><li>3. Pago</li><li>4. Confirmación</li></ol>
+    <p>Indica dónde quieres recibir tu pedido.</p>
+    <ol><li>Producto</li><li aria-current="step">Entrega</li><li>Pago</li><li>Confirmar</li></ol>
     <div class="columnas">
       <div>
-        <article>
-          <h2>Asistente de voz (simulación)</h2>
-          <p role="status" id="mensaje">¿Necesitas ayuda para completar la entrega?</p>
-          <div class="fila"><button class="principal" id="voz">Activar voz</button><button id="manual">Continuar manualmente</button></div>
+        <article class="panel">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5a4 4 0 1 1 8 0v7a4 4 0 1 1-8 0Z M4 10a8 8 0 0 0 16 0 M12 18v5"/></svg>
+          <div><h2>Asistente de voz <small>(simulación)</small></h2>
+          <p role="status" id="mensaje">¿Dónde deseas recibir tu producto?</p>
+          <div class="fila"><button class="principal" id="voz">Activar voz</button><button id="manual">Continuar manualmente</button></div></div>
         </article>
         <form id="entrega" novalidate>
-          <h2>Datos de entrega</h2>
-          <label>Dirección<input id="direccion" autocomplete="street-address" required aria-describedby="aviso"></label>
-          <label>Número de teléfono<input type="tel" id="telefono" autocomplete="tel" required aria-describedby="aviso"></label>
+          <label><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22Q4 13 4 9a8 8 0 1 1 16 0Q20 13 12 22 M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg> Dirección de entrega<input id="direccion" placeholder="Ej. Av. Principal 123, Lima" autocomplete="street-address" required aria-describedby="aviso"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22Q4 13 4 9a8 8 0 1 1 16 0Q20 13 12 22 M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></label>
+          <label><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5l4-4 5 6-3 3 6 6 3-3 6 5-4 4Q7 20 2 5Z"/></svg> Número de teléfono<input type="tel" placeholder="Ej. 999 888 777" id="telefono" autocomplete="tel" required aria-describedby="aviso"></label>
           <p id="aviso" role="alert"></p>
-          <div class="fila">
-            <button type="button" id="volver">Regresar</button>
-            <button class="principal">Continuar</button>
-            <button class="enlace" type="button" id="cancelar">Cancelar compra</button>
-          </div>
         </form>
       </div>
-      <aside><h2>Resumen de compra</h2><div id="resumen"></div></aside>
+      <div>
+        <aside><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 3h3l4 13h12l3-9H6 M8 13h13 M10 20h.1 M18 20h.1"/></svg> Resumen de tu compra</h2><div id="resumen"></div></aside>
+        <div class="fila"><button id="volver">← &nbsp;Regresar</button><button class="principal" form="entrega">Continuar &nbsp;→</button></div>
+        <button class="enlace" id="cancelar">Cancelar compra</button>
+      </div>
     </div>
   </section>
 </main>
