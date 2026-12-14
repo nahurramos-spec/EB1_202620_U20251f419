@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marketplace Conecta</title>
+  <link rel="stylesheet" href="css/index.css">
+  <script defer src="javascript/index.js"></script>
+</head>
+<body>
+<header>
+  <div class="barra">
+    <div class="marca"><img src="images/logo.svg" alt="" width="44" height="44">Marketplace Conecta</div>
+    <nav><button id="inicio">Inicio</button><button id="ofertas">Ofertas</button></nav>
+    <div id="accesibilidad" hidden>
+      <button id="menos" aria-label="Reducir texto">A−</button>
+      <button id="mas" aria-label="Aumentar texto">A+</button>
+      <label><input type="checkbox" role="switch" id="contraste"> Alto contraste</label>
+      <button id="ayuda">Ayuda</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="rapida">
+    <h1 tabindex="-1">Compra rápida e inteligente</h1>
+    <div class="columnas">
+      <div>
+        <form id="buscar">
+          <div class="fila">
+            <label class="largo" for="consulta">¿Qué necesitas?</label>
+            <label><input type="checkbox" id="ia" role="switch" checked> Asistencia de IA (simulación)</label>
+          </div>
+          <div class="fila">
+            <input class="largo" type="search" id="consulta" placeholder="Ej. Quiero audífonos por menos de 150 para hoy">
+            <button class="principal">Buscar</button>
+          </div>
+          <div class="fila">
+            <label class="largo">Categoría
+              <select id="categoria"><option>Todas</option><option>Audio</option><option>Accesorios</option></select>
+            </label>
+            <label class="largo">Precio
+              <select id="precio"><option value="">Todos</option><option value="100">Hasta S/ 100</option><option value="150">Hasta S/ 150</option></select>
+            </label>
+            <label><input type="checkbox" id="hoy"> Entrega rápida</label>
+          </div>
+        </form>
+        <h2>Productos recomendados</h2>
+        <div id="productos" aria-live="polite"></div>
+      </div>
+      <aside>
+        <h2>Compra pendiente</h2>
+        <div id="pendiente">
+          <div class="producto" aria-hidden="true"></div>
+          <h3 id="nombre"></h3>
+          <strong id="importe"></strong>
+          <hr>
+          <h3>Dirección guardada</h3>
+          <p id="guardada">Av. Arequipa 1234, Lima</p>
+          <button class="principal" id="continuar">Continuar compra</button>
+          <button id="modificar">Modificar</button>
+          <button class="enlace" id="descartar">Descartar</button>
+        </div>
+        <p id="estado" role="status"></p>
+      </aside>
+    </div>
+  </section>
+  <section id="comparar" hidden>
+    <h1 tabindex="-1">Comparación y control de presupuesto</h1>
+    <form class="fila" id="comparador">
+      <label class="largo">Producto<input type="search" id="busqueda" required value="Audífonos inalámbricos"></label>
+      <label>Presupuesto (S/)<input id="tope" type="number" min="0.01" step="0.01" required value="150"></label>
+      <button id="actualizar" type="button">Actualizar presupuesto</button>
+      <button class="principal">Comparar ofertas</button>
+    </form>
+    <p id="balance" role="status"></p>
+    <div class="columnas" id="resultados">
+      <div id="vendedores"></div>
+      <div>
+        <aside id="consejo">
+          <h2>Recomendación de IA (simulación)</h2>
+          <p id="recomendacion"></p>
+          <button id="motivo" aria-expanded="false">¿Por qué?</button>
+          <p id="detalle" hidden></p>
+          <button class="enlace" id="omitir">Descartar recomendación</button>
+        </aside>
+        <article><h2>Historial de precios</h2><div id="grafico"></div></article>
+      </div>
+    </div>
+  </section>
+  <section id="guiada" hidden>
+    <h1 tabindex="-1">Compra guiada y accesible</h1>
+    <ol><li>1. Producto</li><li aria-current="step">2. Entrega</li><li>3. Pago</li><li>4. Confirmación</li></ol>
+    <div class="columnas">
+      <div>
+        <article>
+          <h2>Asistente de voz (simulación)</h2>
+          <p role="status" id="mensaje">¿Necesitas ayuda para completar la entrega?</p>
+          <div class="fila"><button class="principal" id="voz">Activar voz</button><button id="manual">Continuar manualmente</button></div>
+        </article>
+        <form id="entrega" novalidate>
+          <h2>Datos de entrega</h2>
+          <label>Dirección<input id="direccion" autocomplete="street-address" required aria-describedby="aviso"></label>
+          <label>Número de teléfono<input type="tel" id="telefono" autocomplete="tel" required aria-describedby="aviso"></label>
+          <p id="aviso" role="alert"></p>
+          <div class="fila">
+            <button type="button" id="volver">Regresar</button>
+            <button class="principal">Continuar</button>
+            <button class="enlace" type="button" id="cancelar">Cancelar compra</button>
+          </div>
+        </form>
+      </div>
+      <aside><h2>Resumen de compra</h2><div id="resumen"></div></aside>
+    </div>
+  </section>
+</main>
+</body>
+</html>
